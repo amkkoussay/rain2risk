@@ -1,7 +1,14 @@
-"""Global provider orchestration with explicit data-quality states."""
+"""Global provider orchestration with explicit data-quality states.
+
+A provider that fails or times out yields an explicit failed/unavailable
+layer with a reason — never invented values. WorldCover in particular is
+shown as unavailable in production when it cannot be fetched; the score
+renormalizes over the layers that did respond.
+"""
 import json
 import os
 import tempfile
+import time
 from pathlib import Path
 from .dem import DEMError, derive_slopes, fetch_elevations
 from .features import build_features
@@ -17,12 +24,24 @@ class GlobalDataError(RuntimeError): pass
 
 def _key(lat, lon): return f"{float(lat):.4f}_{float(lon):.4f}"
 
+def _cache_ttl():
+    try:
+        from config import GIS_CACHE_TTL
+        return GIS_CACHE_TTL
+    except Exception:
+        return 604800
+
+
 def _cached(name, key, loader):
     folder = CACHE / name; folder.mkdir(parents=True, exist_ok=True)
     path = folder / f"{key}.json"
     if path.exists():
-        try: return json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, ValueError): path.unlink(missing_ok=True)
+        # Disk cache expires (params.json gis_disk_ttl_seconds) so stale
+        # provider data is refetched instead of served forever.
+        fresh = time.time() - path.stat().st_mtime < _cache_ttl()
+        if fresh:
+            try: return json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, ValueError): path.unlink(missing_ok=True)
     value = loader()
     # A unique temporary file prevents concurrent requests for the same key
     # from overwriting each other's in-progress cache writes.

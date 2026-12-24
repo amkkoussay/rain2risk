@@ -4,6 +4,8 @@ import json
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
+from project_config import PARAMS
+
 try:
     import lerc
 except ImportError:  # WorldCover is optional for unrelated imports/tests.
@@ -24,7 +26,7 @@ def _service_metadata():
     if _METADATA is not None: return _METADATA
     request = Request(WORLD_COVER_SERVICE_URL + "?" + urlencode({"f": "pjson"}), headers={"User-Agent": "Rain2Risk/1.0"})
     try:
-        with urlopen(request, timeout=30) as response: metadata = json.loads(response.read().decode())
+        with urlopen(request, timeout=PARAMS['timeouts_seconds']['worldcover_metadata']) as response: metadata = json.loads(response.read().decode())
         tile_info = metadata["tileInfo"]
         _METADATA = {"origin": tile_info["origin"], "rows": int(tile_info["rows"]), "cols": int(tile_info["cols"]), "lods": tile_info["lods"], "extent": metadata["extent"]}
         return _METADATA
@@ -48,7 +50,7 @@ def _fetch_tile(x, y, level):
     if lerc is None: raise WorldCoverError("WorldCover dependency lerc is not installed")
     request = Request(f"{WORLD_COVER_TILE_URL}/{level}/{y}/{x}", headers={"User-Agent": "Rain2Risk/1.0"})
     try:
-        with urlopen(request, timeout=60) as response: status, array, mask = lerc.decode(response.read())
+        with urlopen(request, timeout=PARAMS['timeouts_seconds']['worldcover_tile']) as response: status, array, mask = lerc.decode(response.read())
     except Exception as error:
         raise WorldCoverError("WorldCover request failed") from error
     if status != 0: raise WorldCoverError("WorldCover request failed")

@@ -5,15 +5,17 @@ import math
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
+from project_config import PARAMS
+
 class OSMError(RuntimeError):
     pass
 
 
 def fetch_osm(min_lat, min_lon, max_lat, max_lon):
-    query = f'[out:json][timeout:90];(nwr["building"]({min_lat},{min_lon},{max_lat},{max_lon});nwr["waterway"]({min_lat},{min_lon},{max_lat},{max_lon});nwr["natural"~"water|wetland"]({min_lat},{min_lon},{max_lat},{max_lon});nwr["landuse"]({min_lat},{min_lon},{max_lat},{max_lon}););out center geom;'
+    query = f'[out:json][timeout:{int(PARAMS['timeouts_seconds']['overpass_osm'])}];(nwr["building"]({min_lat},{min_lon},{max_lat},{max_lon});nwr["waterway"]({min_lat},{min_lon},{max_lat},{max_lon});nwr["natural"~"water|wetland"]({min_lat},{min_lon},{max_lat},{max_lon});nwr["landuse"]({min_lat},{min_lon},{max_lat},{max_lon}););out center geom;'
     request = Request("https://overpass-api.de/api/interpreter", data=urlencode({"data": query}).encode(), headers={"User-Agent": "Rain2Risk/1.0"})
     try:
-        with urlopen(request, timeout=90) as response: return json.loads(response.read().decode())
+        with urlopen(request, timeout=PARAMS['timeouts_seconds']['overpass_osm']) as response: return json.loads(response.read().decode())
     except Exception as error:
         raise OSMError("OpenStreetMap data is unavailable") from error
 

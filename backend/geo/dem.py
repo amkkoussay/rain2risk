@@ -3,6 +3,7 @@ import json, math
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from .grid import cell_dimensions_m
+from project_config import PARAMS
 
 class DEMError(RuntimeError): pass
 
@@ -10,7 +11,7 @@ def fetch_elevations(cells, requester=urlopen):
     query = urlencode({"latitude": ",".join(str(c["lat"]) for c in cells), "longitude": ",".join(str(c["lon"]) for c in cells)})
     request = Request(f"https://api.open-meteo.com/v1/elevation?{query}", headers={"User-Agent": "Rain2Risk/1.0"})
     try:
-        with requester(request, timeout=30) as response: payload = json.loads(response.read().decode())
+        with requester(request, timeout=PARAMS['timeouts_seconds']['open_meteo_elevation']) as response: payload = json.loads(response.read().decode())
     except Exception as error: raise DEMError("elevation data is unavailable") from error
     values = payload.get("elevation")
     if not isinstance(values, list) or len(values) != len(cells):
