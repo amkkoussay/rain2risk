@@ -25,8 +25,20 @@ def load_dotenv() -> None:
 
 load_dotenv()
 
+from project_config import PARAMS
+
 APP_HOST = os.getenv("APP_HOST", "127.0.0.1")
 APP_PORT = int(os.getenv("APP_PORT", "8000"))
 OPENWEATHER_API_KEY = os.getenv("OPENWEATHER_API_KEY", "")
-OPENWEATHER_TIMEOUT = float(os.getenv("OPENWEATHER_TIMEOUT", "10"))
-WEATHER_CACHE_TTL = int(os.getenv("WEATHER_CACHE_TTL", "300"))
+# Timeouts and cache lifetimes default to params.json; env vars override.
+OPENWEATHER_TIMEOUT = float(
+    os.getenv("OPENWEATHER_TIMEOUT", PARAMS["timeouts_seconds"]["openweather"])
+)
+WEATHER_CACHE_TTL = int(
+    os.getenv("WEATHER_CACHE_TTL", PARAMS["cache"]["weather_ttl_seconds"])
+)
+WEATHER_CACHE_MAX_ENTRIES = int(PARAMS["cache"]["weather_max_entries"])
+GIS_CACHE_TTL = int(
+    os.getenv("GIS_CACHE_TTL", PARAMS["cache"]["gis_disk_ttl_seconds"])
+)
+TIMEOUTS = dict(PARAMS["timeouts_seconds"])
