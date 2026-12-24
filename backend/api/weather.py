@@ -2,15 +2,22 @@
 
 import logging
 import math
+import threading
 import time
 from typing import Any
 
-from config import OPENWEATHER_API_KEY, OPENWEATHER_TIMEOUT, WEATHER_CACHE_TTL
+from config import (
+    OPENWEATHER_API_KEY,
+    OPENWEATHER_TIMEOUT,
+    WEATHER_CACHE_MAX_ENTRIES,
+    WEATHER_CACHE_TTL,
+)
 from weather.client import OpenWeatherClient, WeatherClientError
 from weather.parser import parse_forecast
 
 LOGGER = logging.getLogger(__name__)
 _CACHE: dict[tuple[float, float], tuple[float, dict[str, Any]]] = {}
+_CACHE_LOCK = threading.Lock()
 
 
 def validate_coordinates(lat: float, lon: float) -> None:
@@ -26,7 +33,8 @@ def get_weather(lat: float, lon: float) -> dict[str, Any]:
         raise WeatherClientError("OPENWEATHER_API_KEY is not configured")
 
     key = (round(lat, 4), round(lon, 4))
-    cached = _CACHE.get(key)
+    with _CACHE_LOCK:
+        cached = _CACHE.get(key)
     if cached and time.time() - cached[0] < WEATHER_CACHE_TTL:
         return cached[1]
 
@@ -34,6 +42,11 @@ def get_weather(lat: float, lon: float) -> dict[str, Any]:
     LOGGER.info("Fetching forecast")
     payload = OpenWeatherClient(OPENWEATHER_API_KEY, OPENWEATHER_TIMEOUT).get_forecast(lat, lon)
     result = parse_forecast(payload, lat, lon).to_dict()
-    _CACHE[key] = (time.time(), result)
+    with _CACHE_LOCK:
+        # Bounded cache: evict oldest entries so a public demo cannot grow
+        # memory without limit under many distinct coordinates.
+        while len(_CACHE) >= WEATHER_CACHE_MAX_ENTRIES:
+            _CACHE.pop(next(iter(_CACHE)))
+        _CACHE[key] = (time.time(), result)
     LOGGER.info("Weather response received")
     return result
