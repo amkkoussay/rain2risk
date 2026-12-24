@@ -1,0 +1,4 @@
+# Pinned runtime dependencies (direct and transitive), verified by install.
+# The application itself uses only the Python standard library plus lerc
+# for ESA WorldCover LERC tiles; everything else is stdlib.
+lerc==4.0.1

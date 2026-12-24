@@ -103,8 +103,25 @@ An honest changelog of the repair pass (October 2026). Each fix has a regression
 ## Try it yourself
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements.lock
 python backend/main.py
+```
+
+Or with Docker:
+
+```bash
+docker build -t rain2risk .
+docker run -p 8000:8000 -e OPENWEATHER_API_KEY=your-key-here rain2risk
+```
+
+Run settings live in files, not code edits: heuristic weights, rainfall
+breakpoints, provider timeouts and cache lifetimes are in
+[`params.json`](params.json) (validated on load — weights must sum to 1).
+Dependencies are pinned in `requirements.lock`. Tests run offline in CI on
+every push (`.github/workflows/ci.yml`):
+
+```bash
+python -m unittest discover -s tests -v
 ```
 
 Rainfall needs a free OpenWeather key:
