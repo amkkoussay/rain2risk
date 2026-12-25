@@ -1,1 +1,89 @@
-{"cache":{"gis_disk_ttl_seconds":604800,"weather_max_entries":256,"weather_ttl_seconds":300},"heuristic_weights":{"built_up":0.15,"elevation":0.15,"rainfall":0.4,"slope":0.2,"water_distance":0.1},"max_slope_deg":10.0,"max_water_distance_m":2000.0,"rainfall_points_mm_to_score":[[0,0],[10,15],[25,35],[50,65],[75,85],[100,100]],"risk_levels":[[25,"LOW"],[50,"MODERATE"],[75,"HIGH"],[101,"VERY_HIGH"]],"timeouts_seconds":{"open_meteo_elevation":30,"openweather":10,"overpass_osm":90,"worldcover_metadata":30,"worldcover_tile":60}}
+{
+  "cache": {
+    "gis_disk_ttl_seconds": 604800,
+    "weather_max_entries": 256,
+    "weather_ttl_seconds": 300
+  },
+  "heuristic_weights": {
+    "built_up": 0.15,
+    "elevation": 0.15,
+    "rainfall": 0.4,
+    "slope": 0.2,
+    "water_distance": 0.1
+  },
+  "max_slope_deg": 10.0,
+  "max_water_distance_m": 2000.0,
+  "rainfall_points_mm_to_score": [
+    [
+      0,
+      0
+    ],
+    [
+      10,
+      15
+    ],
+    [
+      25,
+      35
+    ],
+    [
+      50,
+      65
+    ],
+    [
+      75,
+      85
+    ],
+    [
+      100,
+      100
+    ]
+  ],
+  "risk_levels": [
+    [
+      25,
+      "LOW"
+    ],
+    [
+      50,
+      "MODERATE"
+    ],
+    [
+      75,
+      "HIGH"
+    ],
+    [
+      101,
+      "VERY_HIGH"
+    ]
+  ],
+  "timeouts_seconds": {
+    "open_meteo_elevation": 30,
+    "openweather": 10,
+    "overpass_osm": 90,
+    "worldcover_metadata": 30,
+    "worldcover_tile": 60
+  },
+  "ml_model": {
+    "enabled": true,
+    "level_thresholds": [
+      [
+        0.25,
+        "LOW"
+      ],
+      [
+        0.5,
+        "MODERATE"
+      ],
+      [
+        0.75,
+        "HIGH"
+      ],
+      [
+        1.01,
+        "VERY_HIGH"
+      ]
+    ],
+    "note": "Probability thresholds for the synthetic-trained model path (backend/ml). Screening only; see docs/model-card.md."
+  }
+}

@@ -18,7 +18,7 @@
 
 ---
 
-**Rain2Risk** is a field instrument for rainfall-risk screening. Select any point on Earth and it reads three live data layers into one transparent 0–100 score — a *screening*, not a warning. The fourth layer, land cover (ESA WorldCover), is currently unavailable in production and is shown as **unavailable** instead of guessed. Never a forecast, never an emergency alert, and no machine learning.
+**Rain2Risk** is a field instrument for rainfall-risk screening. Select any point on Earth and it reads three live data layers into one transparent 0–100 score — a *screening*, not a warning. The fourth layer, land cover (ESA WorldCover), is currently unavailable in production and is shown as **unavailable** instead of guessed. Never a forecast, never an emergency alert. Alongside the heuristic score, a trained model (`backend/ml/`) produces a second, explicitly labelled screening signal — trained on named synthetic data only, because this repo holds no labelled real flood dataset; see the [model card](docs/model-card.md) for exactly what that does and does not mean.
 
 ![Rain2Risk brand sheet](docs/brand-sheet.png)
 
@@ -70,6 +70,15 @@ The score is a **heuristic screening index, not a calibrated flood model**. It h
 - Rainfall (mm) maps to its factor score by piecewise-linear interpolation: 0→0, 10→15, 25→35, 50→65, 75→85, 100→100.
 - Levels: below 25 `LOW`, below 50 `MODERATE`, below 75 `HIGH`, 75 and above `VERY HIGH`.
 - A missing layer is **excluded** and the weights renormalize over the available factors — missing data never counts as zero risk (see the honesty rule above).
+
+### The trained model, next to the heuristic
+
+A second producer runs beside the heuristic and is labelled as such in every response (`produced_by: "ml_model"` vs `"heuristic"`):
+
+- Two hand-written, pure-stdlib estimators (`backend/ml/estimators.py` — the project ships no numpy/scikit-learn): logistic regression on engineered features (log-rain, flatness, water proximity, rain×built-up interactions, missingness indicators) and histogram gradient boosting. The shipped model is whichever wins on validation log-loss; currently logistic regression.
+- Training data is **synthetic and named as such** (`rain2risk-synthetic-v1`, `backend/ml/dataset.py`): 12,000 cells labelled by a documented runoff/drainage mechanism with unobserved antecedent-wetness noise. The 8 recorded events in `data/historical/` are all floods with no negative examples and are **not** used for training — there is no labelled real dataset here, and pretending otherwise would be fabrication.
+- On the held-out synthetic test split (n=1,802), the model scores ROC AUC 0.7907 / log-loss 0.4809 against the heuristic baseline's 0.7708 / 0.5659. That measures fit to the documented generative process, **not field flood accuracy** — the full table, calibration, feature importance and limits are in [`docs/model-card.md`](docs/model-card.md), and `scripts/evaluate_model.py` reproduces the numbers or fails.
+- The artefact (`backend/ml/artefact.json`) carries a SHA-256 checksum verified at load; a missing or tampered artefact makes the model path report `unavailable` rather than dressing a heuristic number in an ML label. Missing inputs are reported per prediction (`inputs_missing`), never hidden.
 
 ## Privacy & limits
 
@@ -134,7 +143,7 @@ Then open http://127.0.0.1:8000/ in your browser.
 
 ## API
 
-- `POST /api/analyze` — send `{"lat": 36.8, "lon": 10.18}`, get the risk score, the map grid and data quality.
+- `POST /api/analyze` — send `{"lat": 36.8, "lon": 10.18}`, get the heuristic risk score (`risk`, labelled `produced_by: "heuristic"`), the trained model's labelled signal (`model_risk`, `produced_by: "ml_model"`), the map grid and data quality.
 - `GET /api/health` — check that the app is running.
 
 ## Project structure
@@ -144,9 +153,11 @@ rain2risk/
 ├── frontend/          # The field-journal UI (map, panels, brand assets)
 │   └── assets/        # logo-mark.png, logo-lockup.png, favicon.png
 ├── backend/           # Analysis pipeline: analyze.py → RiskResult
+│   └── ml/            # Trained model: dataset, estimators, artefact, inference
 ├── api/               # Vercel serverless entrypoint (+ static file serving)
-├── docs/              # brand.md, brand-sheet.png, scan & operations notes
-└── tests/             # Regression tests for every fixed bug
+├── scripts/           # train_model.py, evaluate_model.py, smoke tests
+├── docs/              # model-card.md, brand.md, scan & operations notes
+└── tests/             # Regression tests for every fixed bug + the model path
 ```
 
 ## Brand
