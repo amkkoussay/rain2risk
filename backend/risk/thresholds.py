@@ -1,7 +1,8 @@
 """Heuristic thresholds, loaded from params.json via project_config.
 
-The score is a heuristic screening index — not a calibrated flood model,
-not a probability, and not machine learning. Edit params.json to change
+The score is a heuristic screening index — not a calibrated flood model
+and not a probability. (The trained model is a separate, labelled path:
+backend/ml/, docs/model-card.md.) Edit params.json to change
 weights or breakpoints; validation there rejects weights that do not sum
 to 1 instead of silently rescaling every score.
 """
