@@ -4,13 +4,15 @@ from math import asin, cos, radians, sin, sqrt
 from api.weather import get_weather
 from weather.client import WeatherClientError
 from geo.global_data import get_global_grid
+from ml.inference import predict as model_predict
+from project_config import PARAMS
 from risk.scoring import calculate_risk
 
 def _status_for(value):
     return "available" if value is not None else "unavailable"
 
-def _cell_risk(cell, weather, elevations):
-    geo = {
+def _cell_geo(cell, elevations):
+    return {
         "elevation_m": cell.get("elevation_m"),
         "slope_deg": cell.get("slope_deg"),
         "built_up": cell.get("built_up_fraction"),
@@ -18,7 +20,23 @@ def _cell_risk(cell, weather, elevations):
         "min_elevation_m": min((x for x in elevations if x is not None), default=None),
         "max_elevation_m": max((x for x in elevations if x is not None), default=None),
     }
-    return calculate_risk(weather, geo)
+
+def _cell_risk(cell, weather, elevations):
+    return calculate_risk(weather, _cell_geo(cell, elevations))
+
+def _cell_model_risk(cell, weather, elevations):
+    """Trained-model path, explicitly separate from the heuristic score.
+
+    Disabled or unavailable artefact -> labelled unavailable, never a
+    heuristic number wearing an ML label. See docs/model-card.md.
+    """
+    config = PARAMS.get("ml_model", {})
+    if not config.get("enabled", False):
+        return {"produced_by": "ml_model", "status": "unavailable",
+                "probability": None, "level": "UNAVAILABLE",
+                "reason": "model path disabled in params.json"}
+    return model_predict(weather, _cell_geo(cell, elevations),
+                         config.get("level_thresholds", []))
 
 def _quality_summary(quality):
     statuses = [item.get("status") for item in quality.values()]
@@ -61,6 +79,7 @@ def analyze(lat: float, lon: float) -> dict[str, Any]:
     grid_features = []
     for cell in cells:
         result = _cell_risk(cell, weather, elevations)
+        cell_model = _cell_model_risk(cell, weather, elevations)
         grid_features.append({
             "type": "Feature",
             "geometry": {"type": "Polygon", "coordinates": [[
@@ -91,7 +110,13 @@ def analyze(lat: float, lon: float) -> dict[str, Any]:
                     "status": weather.get("rainfall", {}).get("status", "unavailable"),
                     "scope": "regional_reference",
                 },
-                "risk_score": round(result.score), "risk_level": result.level,
+                "risk_score": round(result.score) if result.score is not None else None,
+                "risk_level": result.level,
+                "risk_produced_by": "heuristic",
+                "model_probability": cell_model["probability"],
+                "model_level": cell_model["level"],
+                "model_produced_by": "ml_model",
+                "model_status": cell_model["status"],
                 "risk_reasons": result.explanation,
                 "risk_factors": {k: v.to_dict() for k, v in result.factors.items()},
             }
@@ -102,12 +127,15 @@ def analyze(lat: float, lon: float) -> dict[str, Any]:
     selected_result = _cell_risk(selected, weather, elevations)
     risk = selected_result.to_dict()
     risk["cell_id"] = selected["cell_id"]
+    risk["produced_by"] = "heuristic"
+    model_risk = _cell_model_risk(selected, weather, elevations)
+    model_risk["cell_id"] = selected["cell_id"]
 
     selected_cell = {
         "cell_id": selected["cell_id"],
         "center": {"lat": selected["lat"], "lon": selected["lon"]},
         "distance_to_requested_point_m": round(_distance_m(lat, lon, selected["lat"], selected["lon"]), 1),
-        "risk_score": round(selected_result.score),
+        "risk_score": round(selected_result.score) if selected_result.score is not None else None,
         "risk_level": selected_result.level,
     }
     quality = _quality_summary(data_quality)
@@ -115,6 +143,7 @@ def analyze(lat: float, lon: float) -> dict[str, Any]:
         "location": {"lat": lat, "lon": lon},
         "weather": weather,
         "risk": risk,
+        "model_risk": model_risk,
         "selected_cell": selected_cell,
         "grid": {"type": "FeatureCollection", "features": grid_features},
         "data_quality": quality,
