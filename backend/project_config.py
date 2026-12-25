@@ -1,7 +1,9 @@
-"""Single source of truth for heuristic parameters (params.json).
+"""Single source of truth for run parameters (params.json).
 
-The score is a heuristic screening index, not a calibrated flood model and
-not machine learning. Parameters live in params.json at the repo root so a
+The headline score is a heuristic screening index, not a calibrated flood
+model. The separate trained-model path (backend/ml, synthetic data only --
+see docs/model-card.md) takes its level thresholds from the same file.
+Parameters live in params.json at the repo root so a
 run's settings are visible in files, not buried in code edits. Built-in
 defaults mirror params.json and are used only if the file is missing (for
 example in a partial deployment); a malformed file fails loudly instead of
@@ -30,6 +32,11 @@ _DEFAULTS = {
         "weather_ttl_seconds": 300, "weather_max_entries": 256,
         "gis_disk_ttl_seconds": 604800,
     },
+    "ml_model": {
+        "enabled": True,
+        "level_thresholds": [[0.25, "LOW"], [0.5, "MODERATE"],
+                             [0.75, "HIGH"], [1.01, "VERY_HIGH"]],
+    },
 }
 
 
@@ -45,6 +52,10 @@ def _validate(params: dict) -> dict:
     for section in ("timeouts_seconds", "cache"):
         if any(v <= 0 for v in params[section].values()):
             raise ValueError(f"{section} values must be positive")
+    thresholds = params.get("ml_model", {}).get("level_thresholds", [])
+    limits = [float(t[0]) for t in thresholds]
+    if limits != sorted(limits) or (limits and limits[-1] <= 1.0):
+        raise ValueError("ml_model.level_thresholds must ascend past 1.0")
     return params
 
 
