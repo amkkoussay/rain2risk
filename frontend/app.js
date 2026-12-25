@@ -143,6 +143,16 @@ async function analyzeLocation() {
       ? `Risk for this cell: unavailable (${data.risk.unavailable_factors?.length || 0} unavailable factors)`
       : `Risk for this cell: ${data.risk.level} · ${data.risk.score}/100`;
 
+    const model = data.model_risk || {};
+    document.querySelector("#model-risk").textContent =
+      model.status === "available" && model.probability !== null && model.probability !== undefined
+        ? `${model.level} · ${(Number(model.probability) * 100).toFixed(0)}% in synthetic-label space` +
+          (model.inputs_missing?.length
+            ? ` · missing inputs: ${model.inputs_missing.join(", ").replaceAll("_", " ")}`
+            : "") +
+          " · trained on synthetic data, not a field flood probability"
+        : "Unavailable — the heuristic score above stands on its own.";
+
     document.querySelector("#contributors").textContent =
       (data.risk.top_contributors || []).join(", ").replaceAll("_", " ") || "No contributors available";
 
