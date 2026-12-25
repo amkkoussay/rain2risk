@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#F3EEE3" />
-  <meta name="description" content="Rain2Risk — location intelligence for rainfall risk. Three live data layers, one local risk snapshot. See the rain. Understand the risk." />
-  <title>Rain2Risk — See the rain. Understand the risk.</title>
+  <meta name="theme-color" content="#EEF2F0" />
+  <meta name="description" content="Rain2Risk: location intelligence for rainfall risk. Three live data layers, one local risk snapshot. See the rain. Understand the risk." />
+  <title>Rain2Risk: See the rain. Understand the risk.</title>
   <link rel="icon" type="image/png" href="/assets/favicon.png" />
   <link rel="preconnect" href="https://unpkg.com" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400..700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="/style.css" />
 </head>
@@ -29,9 +29,9 @@
   <main>
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow">FIELD INSTRUMENT · THREE LIVE LAYERS</p>
+        <p class="hero-kicker">A field instrument with three live layers</p>
         <h1>See the rain.<br /><em>Understand the risk.</em></h1>
-        <p class="lede">Rain2Risk reads rainfall, terrain and map context for any point on Earth, and sets down a single transparent score — a screening, not a warning. Land cover (ESA WorldCover) is currently unavailable in production and is shown as <i>unavailable</i>, never a guess.</p>
+        <p class="lede">Rain2Risk reads rainfall, terrain and map context for any point on Earth, and sets down a single transparent score: a screening, not a warning. Land cover (ESA WorldCover) is currently unavailable in production and is shown as <i>unavailable</i>, never a guess.</p>
         <div class="hero-meta">
           <span><b>03</b><small>data layers</small></span>
           <span><b>00</b><small>invented values</small></span>
@@ -39,8 +39,8 @@
         </div>
       </div>
       <figure class="plate-card" aria-label="The Rain2Risk mark">
-        <img src="/assets/logo-lockup.png" alt="Rain2Risk logo — a droplet of topographic contours over a risk grid" />
-        <figcaption><span>Fig. 01</span>The mark — rain, terrain, and the risk grid.</figcaption>
+        <img src="/assets/logo-lockup.png" alt="Rain2Risk logo: a droplet of topographic contours over a risk grid" />
+        <figcaption><span>Fig. 01</span>The mark: rain, terrain, and the risk grid.</figcaption>
       </figure>
     </section>
 
@@ -97,14 +97,14 @@
     <section id="result-panel" class="result-panel" hidden>
       <div class="result-heading">
         <div><p class="eyebrow">Reading Nº <span id="reading-no">001</span></p><h2>Local risk snapshot</h2></div>
-        <span class="result-state"><i></i><span id="quality-badge">Data quality: —</span></span>
+        <span class="result-state"><i></i><span id="quality-badge">Data quality: pending</span></span>
       </div>
 
       <div class="selected-cell-card">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-6.1-6-10.5a6 6 0 1 1 12 0C18 14.9 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/></svg>
         <span class="cell-label">Selected cell</span>
-        <strong id="selected-cell-id">—</strong>
-        <small id="selected-cell-risk">Risk for this cell: —</small>
+        <strong id="selected-cell-id">Unavailable</strong>
+        <small id="selected-cell-risk">Risk for this cell: unavailable</small>
       </div>
 
       <div class="risk-hero">
@@ -112,34 +112,34 @@
         <div class="risk-copy">
           <span class="risk-label">SCREENING LEVEL</span>
           <b id="risk-level">LOW</b>
-          <p>A relative screening score from available rainfall and geographic factors — not a forecast.</p>
+          <p>A relative screening score from available rainfall and geographic factors, not a forecast.</p>
         </div>
       </div>
       <div class="score-bar" aria-hidden="true"><i id="score-bar-fill"></i></div>
 
       <div class="metric-grid">
-        <p><span>Rainfall <small>next 6 hours</small></span><strong id="rainfall">—</strong></p>
-        <p><span>Elevation <small>metres</small></span><strong id="elevation">—</strong></p>
-        <p><span>Slope <small>terrain angle</small></span><strong id="slope">—</strong></p>
-        <p><span>Built-up <small>urban surface</small></span><strong id="built-up">—</strong></p>
-        <p><span>Water distance <small>nearest context</small></span><strong id="water-distance">—</strong></p>
-        <p><span>Land cover <small>dominant class</small></span><strong id="land-cover">—</strong></p>
+        <p><span>Rainfall <small>next 6 hours</small></span><strong id="rainfall">Unavailable</strong></p>
+        <p><span>Elevation <small>metres</small></span><strong id="elevation">Unavailable</strong></p>
+        <p><span>Slope <small>terrain angle</small></span><strong id="slope">Unavailable</strong></p>
+        <p><span>Built-up <small>urban surface</small></span><strong id="built-up">Unavailable</strong></p>
+        <p><span>Water distance <small>nearest context</small></span><strong id="water-distance">Unavailable</strong></p>
+        <p><span>Land cover <small>dominant class</small></span><strong id="land-cover">Unavailable</strong></p>
       </div>
 
       <div class="data-quality">
         <h2>Data quality</h2>
-        <p id="quality-summary">—</p>
+        <p id="quality-summary">Unavailable</p>
         <div id="quality-details"></div>
       </div>
-      <div class="contributors"><h2>Main contributors</h2><p id="contributors">—</p></div>
+      <div class="contributors"><h2>Main contributors</h2><p id="contributors">Unavailable</p></div>
       <div class="explanation"><h2>Why this result?</h2><ul id="explanation"></ul></div>
 
-      <p class="disclaimer"><strong>Screening note.</strong> Rain2Risk is an experimental relative-risk screening tool — not an official flood warning, precise flood prediction, or emergency forecast. Rainfall is a regional reference input; grid differences come from geographic factors.</p>
+      <p class="disclaimer"><strong>Screening note.</strong> Rain2Risk is an experimental relative-risk screening tool: not an official flood warning, precise flood prediction, or emergency forecast. Rainfall is a regional reference input; grid differences come from geographic factors.</p>
     </section>
 
     <section class="field-notes" aria-label="Field notes on honesty">
       <div><span>NOTE 01</span><b>Unavailable means unavailable.</b><p>Missing layers are never written down as zero risk.</p></div>
-      <div><span>NOTE 02</span><b>A screening, not a warning.</b><p>For understanding and planning — never an emergency forecast.</p></div>
+      <div><span>NOTE 02</span><b>A screening, not a warning.</b><p>For understanding and planning, never an emergency forecast.</p></div>
       <div><span>NOTE 03</span><b>Every score shows its reasoning.</b><p>Contributors and data quality are recorded with each reading.</p></div>
     </section>
   </main>

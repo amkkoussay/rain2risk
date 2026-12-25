@@ -1,8 +1,8 @@
 "use strict";
 
-/* Rain2Risk brand risk scale — matches the design-system tokens in style.css */
-/* Rain2Risk risk scale — matches the design-system tokens in style.css */
-/* Rain2Risk risk scale — field-journal edition, matches style.css tokens */
+/* Rain2Risk brand risk scale: matches the design-system tokens in style.css */
+/* Rain2Risk risk scale: matches the design-system tokens in style.css */
+/* Rain2Risk risk scale, field-journal edition: matches style.css tokens */
 const RISK_LEVELS = {
   UNAVAILABLE: "#8a938c",
   LOW: "#2e9e6b",
@@ -29,7 +29,7 @@ const riskLayer = L.geoJSON(null, {
     const p = feature.properties;
     const rain = p.rainfall_input || {};
     layer.bindPopup(
-      `<strong>Relative flood risk: ${p.risk_level} — ${display(p.risk_score, "/100")}</strong>` +
+      `<strong>Relative flood risk: ${p.risk_level}: ${display(p.risk_score, "/100")}</strong>` +
       `<br>Rainfall: ${rain.status === "available" ? display(rain.value, " mm") : "unavailable"} (regional reference)` +
       `<br>Elevation: ${display(p.elevation_m, " m")}` +
       `<br>Slope: ${display(p.slope_deg, "°")}` +
@@ -59,7 +59,9 @@ function setMessage(text, isError = false) {
 }
 function setRiskColor(level, score) {
   const color = RISK_LEVELS[level] || "#8a938c";
-  document.querySelector("#risk-level").style.background = color;
+  const chip = document.querySelector("#risk-level");
+  chip.style.background = color;
+  chip.style.color = level === "VERY_HIGH" ? "#ffffff" : "#191d1b";
   const bar = document.querySelector("#score-bar-fill");
   if (bar) {
     const pct = score === null || score === undefined || Number.isNaN(Number(score))
